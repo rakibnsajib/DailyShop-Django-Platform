@@ -1,0 +1,139 @@
+{% extends 'web/base.html' %}
+
+{% block title %}
+  {% if mode == "register" %}Create Account{% else %}Login{% endif %} | Daily Shop
+{% endblock %}
+
+{% block content %}
+  <section class="section auth-section">
+    <div class="container auth-container">
+      <div class="auth-intro">
+        <p class="auth-eyebrow">Welcome to Daily Shop</p>
+        <h1>Sign in to your storefront toolkit</h1>
+        <p class="auth-lead">
+          Manage orders, saved items, and checkout faster. Create an account to unlock a
+          personalized shopping experience with smart order tracking.
+        </p>
+        <div class="auth-highlights">
+          <div class="auth-highlight">
+            <span class="highlight-title">Track orders</span>
+            <span class="highlight-text">View status updates and past purchases.</span>
+          </div>
+          <div class="auth-highlight">
+            <span class="highlight-title">Wishlist sync</span>
+            <span class="highlight-text">Save favorites across devices.</span>
+          </div>
+          <div class="auth-highlight">
+            <span class="highlight-title">Secure checkout</span>
+            <span class="highlight-text">Faster payments with saved details.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-panels">
+        <div class="auth-card{% if mode == 'register' %} auth-card-accent{% endif %}">
+          {% if mode == "register" %}
+            <h2>Create account</h2>
+            <p>Join the studio and start building your wishlist.</p>
+            <form method="post" action="{% url 'web:register' %}" class="auth-form">
+              {% csrf_token %}
+              {% if next_url %}
+                <input type="hidden" name="next" value="{{ next_url }}" />
+              {% endif %}
+              {% if form.non_field_errors %}
+                <div class="form-errors">
+                  {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <label for="register-name">Full name</label>
+              <input
+                id="register-name"
+                type="text"
+                name="full_name"
+                value="{{ form.full_name.value|default_if_none:'' }}"
+                required
+              />
+              {% if form.full_name.errors %}
+                <span class="field-error">{{ form.full_name.errors.0 }}</span>
+              {% endif %}
+
+              <label for="register-email">Email address</label>
+              <input
+                id="register-email"
+                type="email"
+                name="email"
+                value="{{ form.email.value|default_if_none:'' }}"
+                required
+              />
+              {% if form.email.errors %}
+                <span class="field-error">{{ form.email.errors.0 }}</span>
+              {% endif %}
+
+              <label for="register-password">Password</label>
+              <input id="register-password" type="password" name="password1" required />
+              {% if form.password1.errors %}
+                <span class="field-error">{{ form.password1.errors.0 }}</span>
+              {% endif %}
+
+              <label for="register-password2">Confirm password</label>
+              <input id="register-password2" type="password" name="password2" required />
+              {% if form.password2.errors %}
+                <span class="field-error">{{ form.password2.errors.0 }}</span>
+              {% endif %}
+
+              <button class="btn btn-dark btn-block" type="submit">Create account</button>
+              <p class="form-note">
+                By creating an account, you agree to the Terms and Privacy Policy.
+              </p>
+            </form>
+            <div class="auth-switch">
+              <span>Already have an account?</span>
+              <a class="form-link" href="{% url 'web:login' %}">Log in</a>
+            </div>
+          {% else %}
+            <h2>Login</h2>
+            <p>Welcome back. Access your account.</p>
+            <form method="post" action="{% url 'web:login' %}" class="auth-form">
+              {% csrf_token %}
+              {% if next_url %}
+                <input type="hidden" name="next" value="{{ next_url }}" />
+              {% endif %}
+              {% if form.non_field_errors %}
+                <div class="form-errors">
+                  {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <label for="login-email">Email address</label>
+              <input
+                id="login-email"
+                type="email"
+                name="email"
+                value="{{ form.email.value|default_if_none:'' }}"
+                required
+              />
+              {% if form.email.errors %}
+                <span class="field-error">{{ form.email.errors.0 }}</span>
+              {% endif %}
+
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" name="password" required />
+              {% if form.password.errors %}
+                <span class="field-error">{{ form.password.errors.0 }}</span>
+              {% endif %}
+
+              <button class="btn btn-primary btn-block" type="submit">Log in</button>
+            </form>
+            <div class="auth-switch auth-switch-links">
+              <a class="form-link" href="#">Forgot password?</a>
+              <a class="form-link" href="{% url 'web:register' %}">Create new account</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,297 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Daily Shop{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'web/logo.png' %}" />
+    <link rel="apple-touch-icon" href="{% static 'web/logo.png' %}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Manrope:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'web/styles.css' %}" />
+  </head>
+  <body class="page">
+    <div class="page-glow"></div>
+    <header class="site-header">
+      <div class="container header-top">
+        <a class="brand" href="{% url 'web:home' %}">
+          <img class="brand-mark" src="{% static 'web/logo.png' %}" alt="Daily Shop logo" />
+          <span class="brand-text">Daily Shop</span>
+        </a>
+        <form class="search-bar" action="#" method="get">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M11 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm0 2a6 6 0 1 0 .001 12.001A6 6 0 0 0 11 5Zm7.5 11.1 2.9 2.9-1.4 1.4-2.9-2.9 1.4-1.4Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <input type="search" name="q" placeholder="Search for products" />
+          <button type="submit">Search</button>
+        </form>
+        <div class="header-actions">
+          <a class="icon-button" href="{% url 'web:wishlist' %}" aria-label="Wishlist">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 21s-7-4.4-9.3-8.7C.9 9 .8 5.7 3.3 3.7 5 2.4 7.5 2.7 9 4.3L12 7l3-2.7c1.5-1.6 4-1.9 5.7-.6 2.5 2 2.4 5.3.6 8.6C19 16.6 12 21 12 21Z"
+                fill="currentColor"
+              />
+            </svg>
+          </a>
+          {% if request.user.is_authenticated %}
+            {% with display_name=request.user.get_full_name|default:request.user.username|default:request.user.email %}
+              <div class="user-menu">
+                <button class="user-toggle" type="button" aria-haspopup="true">
+                  <span class="user-avatar">{{ display_name|slice:":1"|upper }}</span>
+                  <span class="user-name">{{ display_name }}</span>
+                </button>
+                <div class="user-dropdown">
+                  <a href="{% url 'web:profile' %}">
+                    <span class="dropdown-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path
+                          d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </span>
+                    <span>Profile</span>
+                  </a>
+                  <a href="{% url 'web:order-history' %}">
+                    <span class="dropdown-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path
+                          d="M6 3h9l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm8 1.5V9h4.5L14 4.5ZM8 12h8v2H8v-2Zm0 4h8v2H8v-2Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </span>
+                    <span>Orders</span>
+                  </a>
+                  <a href="{% url 'web:logout' %}">
+                    <span class="dropdown-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path
+                          d="M5 4h7a1 1 0 0 1 1 1v3h-2V6H6v12h5v-2h2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm9 4 5 4-5 4v-3H9v-2h5V8Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </span>
+                    <span>Logout</span>
+                  </a>
+                </div>
+              </div>
+            {% endwith %}
+          {% else %}
+            <a class="icon-button" href="{% url 'web:login' %}" aria-label="Account">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </a>
+            <a class="login-link" href="{% url 'web:login' %}">Login / Register</a>
+          {% endif %}
+          <a class="cart-pill" href="{% url 'web:cart' %}" aria-label="View cart">
+            <span class="cart-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="cart-icon" aria-hidden="true">
+                <path
+                  d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5 4H2V2h4l1.6 9.2A3 3 0 0 0 10.6 14h7.8a3 3 0 0 0 3-2.6L23 6H7.2L6.7 4Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span class="cart-count">{% if cart_count %}{{ cart_count }}{% endif %}</span>
+            </span>
+            <span class="cart-label">Cart</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      {% if messages and not suppress_messages %}
+        <div class="container">
+          <div class="messages">
+            {% for message in messages %}
+              <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer" id="contact">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <div class="brand-row">
+            <img class="brand-mark" src="{% static 'web/logo.png' %}" alt="Daily Shop logo" />
+            <span class="brand-text brand-strong">Daily Shop</span>
+          </div>
+          <p>
+            A modern commerce backend with a refined storefront UI, built for fast launches and
+            clean operations. Designed for scale, crafted for clarity, and ready to integrate with
+            any frontend.
+          </p>
+        </div>
+        <div class="footer-column">
+          <h4>Company</h4>
+          <a href="{% url 'web:home' %}">Home</a>
+          <a href="{% url 'web:home' %}#about">About us</a>
+          <a href="{% url 'web:home' %}#featured">Shop</a>
+          <a href="{% url 'web:home' %}#contact">Contact</a>
+        </div>
+        <div class="footer-column">
+          <h4>Resources</h4>
+          <a href="/api/docs/" target="_blank" rel="noreferrer">API docs</a>
+          <a href="/api/schema/" target="_blank" rel="noreferrer">OpenAPI</a>
+          <a href="{% url 'web:wishlist' %}">Wishlist</a>
+          <a href="{% url 'web:cart' %}">Cart</a>
+        </div>
+        <div class="footer-column">
+          <h4>Policies</h4>
+          <a href="{% url 'web:terms' %}">Terms & Conditions</a>
+          <a href="{% url 'web:returns' %}">Return Policy</a>
+          <a href="{% url 'web:privacy' %}">Privacy Policy</a>
+          <a href="{% url 'web:shipping' %}">Shipping & Delivery</a>
+        </div>
+        <div class="footer-column">
+          <h4>Contact</h4>
+          <div class="footer-contact">
+            <span class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M4 6h16v12H4V6Zm2 2v1l6 4 6-4V8H6Zm0 3v5h12v-5l-6 4-6-4Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+            <span>hello@ecommerce.studio</span>
+          </div>
+          <div class="footer-contact">
+            <span class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M6.6 3.4 4.5 5.5c-.6.6-.8 1.5-.6 2.3 1.6 5.6 6 10 11.6 11.6.8.2 1.7 0 2.3-.6l2.1-2.1a1 1 0 0 0-.2-1.6l-2.6-1.5a1 1 0 0 0-1.2.2l-1.1 1.1c-2.3-1-4.1-2.8-5.1-5.1l1.1-1.1a1 1 0 0 0 .2-1.2L8.2 3.6a1 1 0 0 0-1.6-.2Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+            <span>+1 (555) 019-2024</span>
+          </div>
+          <div class="footer-contact">
+            <span class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 3c3.3 0 6 2.7 6 6 0 4.2-6 10-6 10s-6-5.8-6-10c0-3.3 2.7-6 6-6Zm0 8a2 2 0 1 0-2-2 2 2 0 0 0 2 2Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+            <span>San Francisco, CA</span>
+          </div>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <p>© 2026 Daily Shop. All rights reserved.</p>
+        <div class="footer-payments">
+          <img src="{% static 'web/payment.png' %}" alt="Accepted payment methods" />
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        function getCookie(name) {
+          let cookieValue = "";
+          if (document.cookie && document.cookie !== "") {
+            const cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i += 1) {
+              const cookie = cookies[i].trim();
+              if (cookie.startsWith(name + "=")) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+              }
+            }
+          }
+          return cookieValue;
+        }
+
+        async function submitAddToCart(form) {
+          const formData = new FormData(form);
+          const response = await fetch(form.action, {
+            method: "POST",
+            headers: {
+              "X-Requested-With": "XMLHttpRequest",
+              "X-CSRFToken": getCookie("csrftoken"),
+            },
+            body: formData,
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            window.alert(data.detail || "Unable to add to cart.");
+            return;
+          }
+          const cartCount = document.querySelector(".cart-count");
+          if (cartCount) {
+            cartCount.textContent = data.cart.cart_count ? data.cart.cart_count : "";
+          }
+        }
+
+        document.addEventListener("submit", (event) => {
+          const form = event.target;
+          if (!form.classList.contains("js-add-to-cart")) {
+            return;
+          }
+          event.preventDefault();
+          submitAddToCart(form);
+        });
+
+        async function submitWishlist(form, button) {
+          const formData = new FormData(form);
+          const response = await fetch(form.action, {
+            method: "POST",
+            headers: {
+              "X-Requested-With": "XMLHttpRequest",
+              "X-CSRFToken": getCookie("csrftoken"),
+            },
+            body: formData,
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            window.alert(data.detail || "Unable to update wishlist.");
+            return;
+          }
+          const inWishlist = data.wishlist.in_wishlist;
+          if (button) {
+            button.classList.toggle("is-active", inWishlist);
+            button.textContent = inWishlist ? "♥" : "♡";
+          }
+          if (!inWishlist && form.dataset.removeOnToggle === "true") {
+            const card = form.closest(".wishlist-card");
+            if (card) {
+              card.remove();
+            }
+          }
+        }
+
+        document.addEventListener("submit", (event) => {
+          const form = event.target;
+          if (!form.classList.contains("js-wishlist")) {
+            return;
+          }
+          event.preventDefault();
+          const button = form.querySelector(".card-love");
+          submitWishlist(form, button);
+        });
+
+      })();
+    </script>
+  </body>
+</html>

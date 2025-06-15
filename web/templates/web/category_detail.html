@@ -1,0 +1,71 @@
+{% extends 'web/base.html' %}
+
+{% block title %}{{ category.name }} | Daily Shop{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>{{ category.name }}</h2>
+        <p>{{ category.description|default:"Browse the latest items in this category." }}</p>
+      </div>
+      {% if products %}
+        <div class="product-grid">
+          {% for product in products %}
+            <article class="product-card">
+              <a href="{% url 'web:product-detail' product.slug %}" class="product-link">
+                {% if product.image_url %}
+                  <div
+                    class="product-media"
+                    style="background-image: url('{{ product.image_url }}');"
+                  ></div>
+                {% else %}
+                  <div class="product-media placeholder"></div>
+                {% endif %}
+              </a>
+              <div class="product-body">
+                <div class="product-meta">
+                  <span class="badge">{{ product.category.name }}</span>
+                  <span class="price">${{ product.price|floatformat:2 }}</span>
+                </div>
+                <h3>
+                  <a class="product-title-link" href="{% url 'web:product-detail' product.slug %}">
+                    {{ product.name }}
+                  </a>
+                </h3>
+                <p>{{ product.description|default:"A premium pick for your catalog."|truncatechars:120 }}</p>
+                <div class="product-footer">
+                  <div class="card-actions">
+                    <form method="post" action="{% url 'web:wishlist-toggle' product.slug %}" class="js-wishlist">
+                      {% csrf_token %}
+                      <button
+                        class="card-love{% if product.id in wishlist_ids %} is-active{% endif %}"
+                        type="submit"
+                        aria-label="Toggle wishlist"
+                      >
+                        {% if product.id in wishlist_ids %}♥{% else %}♡{% endif %}
+                      </button>
+                    </form>
+                    <form method="post" action="{% url 'web:cart-add' product.slug %}" class="js-add-to-cart">
+                      {% csrf_token %}
+                      <input type="hidden" name="quantity" value="1" />
+                      <button class="btn btn-primary btn-small" type="submit">Add to cart</button>
+                    </form>
+                    <a class="btn btn-ghost btn-small" href="{% url 'web:product-detail' product.slug %}">
+                      Details
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No products yet</h3>
+          <p>Add products in the admin dashboard to populate this category.</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

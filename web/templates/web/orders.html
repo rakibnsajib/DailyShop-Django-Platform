@@ -1,0 +1,47 @@
+{% extends 'web/base.html' %}
+
+{% block title %}My Orders | Daily Shop{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>My orders</h2>
+        <p>Track recent purchases and order status.</p>
+      </div>
+      {% if orders %}
+        <div class="orders-grid">
+          {% for order in orders %}
+            <div class="order-card">
+              <div class="order-header">
+                <div>
+                  <p class="order-label">Order #{{ order.id }}</p>
+                  <p class="order-meta">{{ order.created_at|date:"M d, Y" }}</p>
+                </div>
+                <div class="order-status">{{ order.status|title }}</div>
+              </div>
+              <div class="order-items">
+                {% for item in order.items.all %}
+                  <div class="order-item">
+                    <span>{{ item.product.name }}</span>
+                    <span>{{ item.quantity }} × ${{ item.unit_price|floatformat:2 }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+              <div class="order-footer">
+                <span>Total</span>
+                <strong>${{ order.total_amount|floatformat:2 }}</strong>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No orders yet</h3>
+          <p>Once you place an order, it will appear here.</p>
+          <a class="btn btn-primary" href="{% url 'web:home' %}#featured">Shop now</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'web/base.html' %}
+
+{% block title %}My Profile | Daily Shop{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>My profile</h2>
+        <p>Manage your account details.</p>
+      </div>
+      <div class="profile-card">
+        <div class="profile-avatar">{{ user_profile.get_full_name|default:user_profile.username|slice:":1"|upper }}</div>
+        <div class="profile-info">
+          <h3>{{ user_profile.get_full_name|default:user_profile.username }}</h3>
+          <p>Email: {{ user_profile.email }}</p>
+          <p>Username: {{ user_profile.username }}</p>
+        </div>
+        <div class="profile-actions">
+          <a class="btn btn-ghost" href="{% url 'web:order-history' %}">View orders</a>
+          <a class="btn btn-ghost" href="{% url 'web:logout' %}">Logout</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

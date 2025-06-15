@@ -1,0 +1,195 @@
+{% extends 'web/base.html' %}
+
+{% block title %}Checkout | Daily Shop{% endblock %}
+
+{% block content %}
+  <section class="section checkout-section">
+    <div class="container checkout-grid">
+      <div class="checkout-form">
+        <div class="section-header">
+          <h2>Checkout</h2>
+          <p>Complete your delivery details to place the order.</p>
+        </div>
+        <form method="post" id="checkout-form">
+          {% csrf_token %}
+          <div class="form-grid">
+            <label class="span-3">
+              Full name
+              {{ form.shipping_name }}
+            </label>
+            <label class="span-3">
+              Phone number
+              {{ form.shipping_phone }}
+            </label>
+            <label class="span-3">
+              Address
+              {{ form.shipping_line1 }}
+            </label>
+            <label class="span-3">
+              City
+              {{ form.shipping_city }}
+            </label>
+            <label class="span-2">
+              State / Region
+              {{ form.shipping_state }}
+            </label>
+            <label class="span-2">
+              Postal code
+              {{ form.shipping_postal_code }}
+            </label>
+            <label class="span-2">
+              Country
+              {{ form.shipping_country }}
+            </label>
+            <label class="full-width">
+              Additional note
+              {{ form.notes }}
+            </label>
+          </div>
+        </form>
+      </div>
+      <aside class="checkout-summary">
+        <h3>Order summary</h3>
+        <div class="summary-items">
+          {% for item in items %}
+            <div
+              class="summary-item"
+              data-product-id="{{ item.product.id }}"
+              data-remove-url="{% url 'web:cart-remove' item.product.slug %}"
+            >
+              <div class="summary-left">
+                {% if item.product.image_url %}
+                  <div
+                    class="summary-thumb"
+                    style="background-image: url('{{ item.product.image_url }}');"
+                  ></div>
+                {% else %}
+                  <div class="summary-thumb placeholder"></div>
+                {% endif %}
+                <div>
+                  <p class="summary-name">{{ item.product.name }}</p>
+                  <p class="summary-meta">${{ item.product.price|floatformat:2 }}</p>
+                </div>
+              </div>
+              <div class="summary-qty">
+                <form method="post" action="{% url 'web:cart-update' item.product.slug %}" class="qty-form qty-decrease">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="{{ item.quantity|add:-1 }}" />
+                  <button class="qty-btn" type="submit">
+                    -
+                  </button>
+                </form>
+                <span class="qty-count">{{ item.quantity }}</span>
+                <form method="post" action="{% url 'web:cart-update' item.product.slug %}" class="qty-form qty-increase">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="{{ item.quantity|add:1 }}" />
+                  <button class="qty-btn" type="submit">+</button>
+                </form>
+                <form method="post" action="{% url 'web:cart-remove' item.product.slug %}" class="qty-form qty-remove">
+                  {% csrf_token %}
+                  <button class="qty-btn remove-btn" type="submit" title="Remove">x</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span data-total>${{ total|floatformat:2 }}</span>
+        </div>
+        <button class="btn btn-primary checkout-btn" type="submit" form="checkout-form">
+          Place order
+        </button>
+      </aside>
+    </div>
+  </section>
+  <script>
+    (function () {
+      const checkout = document.querySelector(".checkout-section");
+      if (!checkout) return;
+
+      function getCookie(name) {
+        let cookieValue = "";
+        if (document.cookie && document.cookie !== "") {
+          const cookies = document.cookie.split(";");
+          for (let i = 0; i < cookies.length; i += 1) {
+            const cookie = cookies[i].trim();
+            if (cookie.startsWith(name + "=")) {
+              cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+              break;
+            }
+          }
+        }
+        return cookieValue;
+      }
+
+      function formatMoney(value) {
+        const amount = parseFloat(value || "0");
+        return amount.toFixed(2);
+      }
+
+      function updateCartUI(cart) {
+        const itemsById = new Map(cart.items.map((item) => [String(item.id), item]));
+        document.querySelectorAll(".summary-item").forEach((itemEl) => {
+          const id = itemEl.dataset.productId;
+          const data = itemsById.get(id);
+          if (!data) {
+            itemEl.remove();
+            return;
+          }
+          const qtyEl = itemEl.querySelector(".qty-count");
+          qtyEl.textContent = data.quantity;
+          const decreaseInput = itemEl.querySelector(".qty-decrease input[name='quantity']");
+          const increaseInput = itemEl.querySelector(".qty-increase input[name='quantity']");
+          if (decreaseInput) decreaseInput.value = Math.max(data.quantity - 1, 0);
+          if (increaseInput) increaseInput.value = data.quantity + 1;
+        });
+
+        const totalEl = document.querySelector("[data-total]");
+        if (totalEl) totalEl.textContent = "$" + formatMoney(cart.total);
+
+        const cartCount = document.querySelector(".cart-count");
+        if (cartCount) {
+          cartCount.textContent = cart.cart_count ? cart.cart_count : "";
+        }
+
+        if (cart.cart_count === 0) {
+          window.location.href = "{% url 'web:cart' %}";
+        }
+      }
+
+      async function submitForm(form, urlOverride) {
+        const url = urlOverride || form.action;
+        const formData = new FormData(form);
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "X-CSRFToken": getCookie("csrftoken"),
+          },
+          body: formData,
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          window.alert(data.detail || "Unable to update cart.");
+          return;
+        }
+        updateCartUI(data.cart);
+      }
+
+      document.querySelectorAll(".qty-form").forEach((form) => {
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const itemEl = form.closest(".summary-item");
+          const qtyEl = itemEl.querySelector(".qty-count");
+          const currentQty = parseInt(qtyEl.textContent, 10) || 0;
+          if (form.classList.contains("qty-decrease") && currentQty <= 1) {
+            submitForm(form, itemEl.dataset.removeUrl);
+            return;
+          }
+          submitForm(form);
+        });
+      });
+    })();
+  </script>
+{% endblock %}

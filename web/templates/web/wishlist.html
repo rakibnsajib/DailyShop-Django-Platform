@@ -1,0 +1,73 @@
+{% extends 'web/base.html' %}
+
+{% block title %}Wishlist | Daily Shop{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Wishlist</h2>
+        <p>Save your favorites for later.</p>
+      </div>
+      {% if products %}
+        <div class="product-grid">
+          {% for product in products %}
+            <article class="product-card wishlist-card">
+              <a href="{% url 'web:product-detail' product.slug %}" class="product-link">
+                {% if product.image_url %}
+                  <div
+                    class="product-media"
+                    style="background-image: url('{{ product.image_url }}');"
+                  ></div>
+                {% else %}
+                  <div class="product-media placeholder"></div>
+                {% endif %}
+              </a>
+              <div class="product-body">
+                <div class="product-meta">
+                  <span class="badge">{{ product.category.name }}</span>
+                  <span class="price">${{ product.price|floatformat:2 }}</span>
+                </div>
+                <h3>
+                  <a class="product-title-link" href="{% url 'web:product-detail' product.slug %}">
+                    {{ product.name }}
+                  </a>
+                </h3>
+                <p>{{ product.description|default:"A premium pick for your catalog."|truncatechars:120 }}</p>
+                <div class="product-footer">
+                  <div class="card-actions">
+                    <form
+                      method="post"
+                      action="{% url 'web:wishlist-toggle' product.slug %}"
+                      class="js-wishlist"
+                      data-remove-on-toggle="true"
+                    >
+                      {% csrf_token %}
+                      <button class="card-love is-active" type="submit" aria-label="Remove from wishlist">
+                        ♥
+                      </button>
+                    </form>
+                    <form method="post" action="{% url 'web:cart-add' product.slug %}" class="js-add-to-cart">
+                      {% csrf_token %}
+                      <input type="hidden" name="quantity" value="1" />
+                      <button class="btn btn-primary btn-small" type="submit">Add to cart</button>
+                    </form>
+                    <a class="btn btn-ghost btn-small" href="{% url 'web:product-detail' product.slug %}">
+                      Details
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No wishlist items yet</h3>
+          <p>Tap the heart on any product to save it here.</p>
+          <a class="btn btn-primary" href="{% url 'web:home' %}#featured">Explore products</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

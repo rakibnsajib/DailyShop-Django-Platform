@@ -1,0 +1,121 @@
+{% extends 'web/base.html' %}
+
+{% block title %}{{ product.name }} | Daily Shop{% endblock %}
+
+{% block content %}
+  <section class="section product-detail">
+    <div class="container detail-grid">
+      <div class="detail-media">
+        {% if product.image_url %}
+          <div class="detail-image" style="background-image: url('{{ product.image_url }}');"></div>
+        {% else %}
+          <div class="detail-image placeholder"></div>
+        {% endif %}
+        <div class="detail-meta">
+          <span class="badge">{{ product.category.name }}</span>
+          <span class="stock">In stock: {{ product.stock }}</span>
+        </div>
+      </div>
+      <div class="detail-copy">
+        <a class="breadcrumb" href="{% url 'web:home' %}">Back to home</a>
+        <h1>{{ product.name }}</h1>
+        <p class="price detail-price">${{ product.price|floatformat:2 }}</p>
+        <div class="detail-actions">
+          <form method="post" action="{% url 'web:cart-add' product.slug %}" class="add-to-cart js-add-to-cart">
+            {% csrf_token %}
+            <input type="number" name="quantity" min="1" value="1" max="{{ product.stock }}" />
+            <button class="btn btn-primary" type="submit">Add to cart</button>
+          </form>
+          <a class="btn btn-ghost" href="{% url 'web:cart' %}">View cart</a>
+          <a class="btn btn-ghost" href="/api/docs/" target="_blank" rel="noreferrer">Try checkout API</a>
+        </div>
+        <div class="detail-grid-info">
+          <div>
+            <p class="metric-title">SKU</p>
+            <p class="metric-value">{{ product.sku }}</p>
+          </div>
+          <div>
+            <p class="metric-title">Status</p>
+            <p class="metric-value">
+              {% if product.is_active %}Active{% else %}Hidden{% endif %}
+            </p>
+          </div>
+          <div>
+            <p class="metric-title">Inventory</p>
+            <p class="metric-value">{{ product.stock }} units</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section detail-description-section">
+    <div class="container">
+      <h2 class="detail-description-title">Description</h2>
+      <p class="detail-description-text">
+        {{ product.description|default:"A refined product with a clean, modern presentation." }}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Related picks</h2>
+        <p>More from {{ product.category.name }}.</p>
+      </div>
+      <div class="product-grid">
+        {% for item in related_products %}
+          <article class="product-card">
+            <a href="{% url 'web:product-detail' item.slug %}" class="product-link">
+              {% if item.image_url %}
+                <div class="product-media" style="background-image: url('{{ item.image_url }}');"></div>
+              {% else %}
+                <div class="product-media placeholder"></div>
+              {% endif %}
+            </a>
+            <div class="product-body">
+              <div class="product-meta">
+                <span class="badge">{{ item.category.name }}</span>
+                <span class="price">${{ item.price|floatformat:2 }}</span>
+              </div>
+              <h3>
+                <a class="product-title-link" href="{% url 'web:product-detail' item.slug %}">
+                  {{ item.name }}
+                </a>
+              </h3>
+              <p>{{ item.description|default:"A thoughtful complement for your lineup."|truncatechars:100 }}</p>
+              <div class="product-footer">
+                <div class="card-actions">
+                  <form method="post" action="{% url 'web:wishlist-toggle' item.slug %}" class="js-wishlist">
+                    {% csrf_token %}
+                    <button
+                      class="card-love{% if item.id in wishlist_ids %} is-active{% endif %}"
+                      type="submit"
+                      aria-label="Toggle wishlist"
+                    >
+                      {% if item.id in wishlist_ids %}♥{% else %}♡{% endif %}
+                    </button>
+                  </form>
+                  <form method="post" action="{% url 'web:cart-add' item.slug %}" class="js-add-to-cart">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1" />
+                    <button class="btn btn-primary btn-small" type="submit">Add to cart</button>
+                  </form>
+                  <a class="btn btn-ghost btn-small" href="{% url 'web:product-detail' item.slug %}">
+                    Details
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        {% empty %}
+          <div class="empty-state">
+            <h3>Nothing else here yet</h3>
+            <p>Add more products in this category to show related items.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

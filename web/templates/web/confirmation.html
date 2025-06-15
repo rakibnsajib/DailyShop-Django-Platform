@@ -1,0 +1,42 @@
+{% extends 'web/base.html' %}
+
+{% block title %}Thank You | Daily Shop{% endblock %}
+
+{% block content %}
+  <section class="section confirmation">
+    <div class="container confirmation-card">
+      <p class="eyebrow">Order confirmed</p>
+      <h1>Thank you for your order.</h1>
+      <p class="hero-subtitle">
+        We have received your order <strong>#{{ order.id }}</strong>. A confirmation email will
+        follow with tracking updates.
+      </p>
+      <div class="confirmation-grid">
+        <div>
+          <p class="metric-title">Status</p>
+          <p class="metric-value">{{ order.status|title }}</p>
+        </div>
+        <div>
+          <p class="metric-title">Payment</p>
+          <p class="metric-value">{{ order.payment_status|title }}</p>
+        </div>
+        <div>
+          <p class="metric-title">Total</p>
+          <p class="metric-value">${{ order.total_amount|floatformat:2 }}</p>
+        </div>
+      </div>
+      <div class="confirmation-items">
+        {% for item in order.items.all %}
+          <div class="confirmation-item">
+            <span>{{ item.product.name }}</span>
+            <span>{{ item.quantity }} × ${{ item.unit_price|floatformat:2 }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="detail-actions">
+        <a class="btn btn-primary" href="{% url 'web:home' %}">Continue shopping</a>
+        <a class="btn btn-ghost" href="/api/docs/" target="_blank" rel="noreferrer">Review API</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}
